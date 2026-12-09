@@ -11,6 +11,17 @@ function countWords(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length;
 }
 
+function closingPunchWords(text: string): number {
+  const afterColon = text.split(":").slice(1).join(":");
+  const clauseWords = countWords(afterColon.replace(/[.!?]+$/, ""));
+  if (clauseWords > 12) {
+    throw new Error(
+      `closing clause has ${clauseWords} words, over the 12-word one-breath limit`,
+    );
+  }
+  return Math.min(clauseWords, 6);
+}
+
 function validateEntry(text: string): void {
   const chars = [...text].length;
   if (chars < 1 || chars > 200) {
@@ -25,6 +36,12 @@ function validateEntry(text: string): void {
       `entry must be one sentence, found ${sentenceEnds} sentence ends`,
     );
   }
+  const punch = closingPunchWords(text);
+  if (punch > 6) {
+    throw new Error(
+      `closing punch has ${punch} words, over the 6-word recall limit`,
+    );
+  }
 }
 
 function main(): void {
@@ -35,7 +52,8 @@ function main(): void {
   writeFileSync(target, ENTRY, "utf8");
   chmodSync(target, 0o644);
   console.log(
-    `${TITLE} :: wrote ${[...ENTRY].length} chars, ${countWords(ENTRY)} words -> ${target}`,
+    `${TITLE} :: wrote ${[...ENTRY].length} chars, ${countWords(ENTRY)} words, ` +
+      `punch ${closingPunchWords(ENTRY)} words -> ${target}`,
   );
 }
 
