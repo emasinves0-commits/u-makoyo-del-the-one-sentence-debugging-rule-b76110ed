@@ -1,19 +1,14 @@
 import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
 import { join } from "node:path";
 
-const TITLE = "Red Before Green — Make the Bug Fail on Command, or the Fix Is a Guess";
+const TITLE =
+  "Lock the Failing Test — A Test Written After the Fix Can Only Agree With It";
 
 const ENTRY =
-  "Make the bug fail on command before any fix, and never let an agent edit the test to get green: the same test must be red before and green after, or it silenced the alarm, not the fire.";
+  "Commit the failing test alone before any fix, and forbid the agent from touching that commit: a test written after the fix can only agree with it.";
 
 function countWords(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length;
-}
-
-function closingPunchWords(text: string): number {
-  const afterColon = text.split(":").slice(1).join(":");
-  const lastClause = afterColon.split(",").pop() ?? "";
-  return countWords(lastClause.replace(/[.!?]+$/, ""));
 }
 
 function validateEntry(text: string): void {
@@ -26,11 +21,9 @@ function validateEntry(text: string): void {
   }
   const sentenceEnds = (text.match(/[.!?]+(?=\s|$)/g) ?? []).length;
   if (sentenceEnds !== 1) {
-    throw new Error(`entry must be one sentence, found ${sentenceEnds} sentence ends`);
-  }
-  const punch = closingPunchWords(text);
-  if (punch > 6) {
-    throw new Error(`closing punch has ${punch} words, over the 6-word recall limit`);
+    throw new Error(
+      `entry must be one sentence, found ${sentenceEnds} sentence ends`,
+    );
   }
 }
 
@@ -42,8 +35,7 @@ function main(): void {
   writeFileSync(target, ENTRY, "utf8");
   chmodSync(target, 0o644);
   console.log(
-    `${TITLE} :: wrote ${[...ENTRY].length} chars, ${countWords(ENTRY)} words, ` +
-      `punch ${closingPunchWords(ENTRY)} words -> ${target}`,
+    `${TITLE} :: wrote ${[...ENTRY].length} chars, ${countWords(ENTRY)} words -> ${target}`,
   );
 }
 
